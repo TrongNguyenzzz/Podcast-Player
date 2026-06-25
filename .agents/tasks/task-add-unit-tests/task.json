@@ -1,7 +1,7 @@
 {
   "task_id": "task-add-unit-tests",
   "task_description": "Add a Gradle build system and comprehensive JUnit 5 unit tests with Mockito mocking for the Podcast Player project. Tests should cover PodcastMessage, PodcastModel, and PodcastController without requiring JavaFX toolkit or network access.",
-  "status": "in_progress",
+  "status": "completed",
   "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
   "blocked_reason": null,
   "verification": {
@@ -9,6 +9,6 @@
     "tests": "pass",
     "test_quality": "pass",
     "docker_build": "skipped",
-    "summary": "All 61 tests pass (7 PodcastMessage + 33 PodcastModel + 21 PodcastController). Tests exercise real logic via mocking and would fail if implementation were reverted. Build compiles cleanly with JavaFX 21 dependencies."
+    "summary": "All 65 tests pass (7 PodcastMessage + 37 PodcastModel + 21 PodcastController). Review feedback addressed: shuffle verification improved, readFile tested, playEpisode NPE bug documented, skipOrRewind boundary tested."
   }
 }

@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "fix",
   "description": "Address code review feedback: improve shuffle verification, add readFile tests for empty-string and malformed URL paths, add playEpisode null-guard bug documentation test, and add skipOrRewind negative-seek boundary test.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Improve testShufflePodcast_trueShufflesPlaylist to verify ordering actually changes (run multiple times with 5+ elements and assert at least one ordering differs from original)",
     "Add tests for readFile: empty-string early-return does nothing, and malformed URL triggers setChanged/notifyObservers with BADURL message",
@@ -22,5 +22,5 @@
     "Run 'gradle test' and confirm BUILD SUCCESSFUL with all tests passing"
   ],
   "blocked_reason": null,
-  "findings": null
+  "findings": "All 4 review issues addressed. Total test count increased from 61 to 65. The deprecated Observable API produces a compiler note but does not affect functionality. The malformed URL test uses a space-containing string which Java's URL constructor rejects as MalformedURLException, triggering the BADURL notification path."
 }
