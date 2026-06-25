@@ -1,0 +1,7 @@
+{
+  "task_id": "task-add-unit-tests",
+  "task_description": "Add a Gradle build system and comprehensive JUnit 5 unit tests with Mockito mocking for the Podcast Player project. Tests should cover PodcastMessage, PodcastModel, and PodcastController without requiring JavaFX toolkit or network access.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}
