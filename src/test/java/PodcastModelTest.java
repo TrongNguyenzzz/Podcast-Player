@@ -7,8 +7,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Field;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -283,20 +282,44 @@ public class PodcastModelTest {
 
     @Test
     void testShufflePodcast_trueShufflesPlaylist() throws Exception {
-        LinkedHashMap<String, MediaPlayer> playlist = new LinkedHashMap<>();
-        playlist.put("ep1", mockPlayer1);
-        playlist.put("ep2", mockPlayer2);
-        playlist.put("ep3", mockPlayer3);
-        setField("episodePlaylist", playlist);
+        // Use 5+ elements and run multiple trials to verify ordering actually changes.
+        // With 5 elements, the probability that 10 consecutive shuffles all produce
+        // the original order is (1/120)^10, effectively zero.
+        MediaPlayer mockPlayer4 = mock(MediaPlayer.class);
+        MediaPlayer mockPlayer5 = mock(MediaPlayer.class);
 
-        model.shufflePodcast(true);
+        List<String> originalOrder = Arrays.asList("ep1", "ep2", "ep3", "ep4", "ep5");
+        boolean orderChanged = false;
 
-        // After shuffle, playlist should still contain all elements
-        HashMap<String, MediaPlayer> result = model.getCollection();
-        assertEquals(3, result.size());
-        assertTrue(result.containsKey("ep1"));
-        assertTrue(result.containsKey("ep2"));
-        assertTrue(result.containsKey("ep3"));
+        for (int trial = 0; trial < 10; trial++) {
+            LinkedHashMap<String, MediaPlayer> playlist = new LinkedHashMap<>();
+            playlist.put("ep1", mockPlayer1);
+            playlist.put("ep2", mockPlayer2);
+            playlist.put("ep3", mockPlayer3);
+            playlist.put("ep4", mockPlayer4);
+            playlist.put("ep5", mockPlayer5);
+            setField("episodePlaylist", playlist);
+
+            model.shufflePodcast(true);
+
+            HashMap<String, MediaPlayer> result = model.getCollection();
+            // All elements must still be present
+            assertEquals(5, result.size());
+            assertTrue(result.containsKey("ep1"));
+            assertTrue(result.containsKey("ep2"));
+            assertTrue(result.containsKey("ep3"));
+            assertTrue(result.containsKey("ep4"));
+            assertTrue(result.containsKey("ep5"));
+
+            // Check if the order differs from the original
+            List<String> shuffledOrder = new ArrayList<>(result.keySet());
+            if (!shuffledOrder.equals(originalOrder)) {
+                orderChanged = true;
+            }
+        }
+
+        assertTrue(orderChanged,
+                "Shuffle should produce a different ordering in at least one of 10 trials with 5 elements");
     }
 
     @Test
@@ -422,5 +445,74 @@ public class PodcastModelTest {
         model.skipOrRewind(-5.0);
 
         verify(mockPlayer1).seek(Duration.seconds(15.0));
+    }
+
+    @Test
+    void testSkipOrRewind_rewindPastStart_seeksNegativeDuration() throws Exception {
+        // Documents boundary behavior: when rewinding past 0s, the production code
+        // does not clamp the value. It passes a negative Duration to seek().
+        // Whether MediaPlayer.seek silently clamps to 0 is implementation-dependent.
+        setField("currentEpisode", mockPlayer1);
+        Duration currentTime = Duration.seconds(2.0);
+        when(mockPlayer1.getCurrentTime()).thenReturn(currentTime);
+
+        model.skipOrRewind(-5.0);
+
+        // Production code computes 2.0 + (-5.0) = -3.0 seconds with no clamping
+        verify(mockPlayer1).seek(Duration.seconds(-3.0));
+    }
+
+    // --- readFile tests ---
+
+    @Test
+    void testReadFile_emptyString_returnsEarlyDoesNothing() throws Exception {
+        // readFile with empty string should return immediately without modifying state
+        HashMap<String, MediaPlayer> originalPlaylist = new LinkedHashMap<>();
+        setField("episodePlaylist", originalPlaylist);
+
+        model.readFile("");
+
+        // Playlist should remain unchanged (empty)
+        assertTrue(model.getCollection().isEmpty());
+        // currentEpisodeName should remain null
+        assertNull(model.getCurrentEpisode());
+    }
+
+    @Test
+    void testReadFile_malformedUrl_notifiesObserversWithBadUrl() throws Exception {
+        // readFile with a malformed URL (not a valid URL format) should call
+        // setChanged() and notifyObservers() with a BADURL message.
+        // PodcastModel extends Observable, so we can add an Observer to verify.
+        java.util.Observer mockObserver = mock(java.util.Observer.class);
+        model.addObserver(mockObserver);
+
+        model.readFile("not a valid url ://malformed");
+
+        // Verify the observer was notified with a PodcastMessage containing "BADURL"
+        verify(mockObserver).update(eq(model), argThat(arg -> {
+            if (arg instanceof PodcastMessage) {
+                PodcastMessage msg = (PodcastMessage) arg;
+                return "BADURL".equals(msg.getCommand());
+            }
+            return false;
+        }));
+    }
+
+    // --- playEpisode null-guard bug documentation ---
+
+    @Test
+    void testPlayEpisode_episodeNotInPlaylist_throwsNPE() throws Exception {
+        // Documents a known bug in the production code:
+        // playEpisode uses currentEpisode.equals(null) as a null check, but when
+        // the episode name is not in the playlist, episodePlaylist.get() returns null,
+        // and calling .equals(null) on a null reference throws NullPointerException.
+        // The intended behavior was to return early, but the code is defective.
+        LinkedHashMap<String, MediaPlayer> playlist = new LinkedHashMap<>();
+        playlist.put("ep1", mockPlayer1);
+        setField("episodePlaylist", playlist);
+
+        assertThrows(NullPointerException.class, () -> {
+            model.playEpisode("nonexistent_episode");
+        });
     }
 }

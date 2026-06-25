@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-003",
+  "type": "fix",
+  "description": "Address code review feedback: improve shuffle verification, add readFile tests for empty-string and malformed URL paths, add playEpisode null-guard bug documentation test, and add skipOrRewind negative-seek boundary test.",
+  "status": "in_progress",
+  "steps": [
+    "Improve testShufflePodcast_trueShufflesPlaylist to verify ordering actually changes (run multiple times with 5+ elements and assert at least one ordering differs from original)",
+    "Add tests for readFile: empty-string early-return does nothing, and malformed URL triggers setChanged/notifyObservers with BADURL message",
+    "Add test that documents playEpisode null-guard bug: calling playEpisode with an episode name NOT in the playlist throws NullPointerException",
+    "Add test for skipOrRewind with negative seek past start (rewind past 0s) to document boundary behavior",
+    "Run gradle test to confirm all tests pass"
+  ],
+  "acceptance_criteria": [
+    "Shuffle test verifies ordering changed, not just element preservation",
+    "readFile empty-string test confirms no state change occurs",
+    "readFile malformed URL test confirms observer notification with BADURL",
+    "playEpisode test documents NPE bug with assertThrows",
+    "skipOrRewind boundary test documents behavior when rewinding past start",
+    "All tests pass with gradle test"
+  ],
+  "verification": [
+    "Run 'gradle test' and confirm BUILD SUCCESSFUL with all tests passing"
+  ],
+  "blocked_reason": null,
+  "findings": null
+}
