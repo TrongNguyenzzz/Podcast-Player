@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Write comprehensive unit tests for PodcastMessage, PodcastModel, and PodcastController using JUnit 5 and Mockito. Tests must run headlessly without requiring JavaFX toolkit initialization or network access.",
+  "status": "completed",
+  "steps": [
+    "Create src/test/java/PodcastMessageTest.java: Test the PodcastMessage POJO - constructor sets fields correctly, getEpisodeName() returns correct value, getCommand() returns correct value, test with various string values including empty strings and special characters.",
+    "Create src/test/java/PodcastModelTest.java: Use Mockito to mock MediaPlayer and Media classes. Test the following methods: (1) removeEpisode - returns true when episode exists, returns false when it doesn't; (2) isEpisodePlaying - returns false when currentEpisode is null, returns true/false based on MediaPlayer.Status; (3) getCurrentEpisode - returns correct episode name; (4) getCollection - returns the episode playlist; (5) getAllPodcasts - returns the podcasts map; (6) setRate - sets currentSpeed correctly; (7) shufflePodcast - shuffles when flag is true, restores when false; (8) skipEpisode - moves to next episode, wraps around at end; (9) previousEpisode - moves to previous episode, wraps around at beginning. Use reflection or package-private access to inject mocked MediaPlayers into the model's episodePlaylist HashMap for testing navigation/shuffle logic.",
+    "Create src/test/java/PodcastControllerTest.java: Mock the PodcastModel and verify that each controller method correctly delegates to the corresponding model method. Test: playEpisode, pauseEpisode, stopEpisode, setRate, fastForward, isEpisodePlaying, removeEpisode, repeatEpisode, getAllEpisodeNames, getAllPodcasts, readFile, nextEpisode, previousEpisode, shufflePodcast, getCurrentEpisode, skipOrRewind.",
+    "Run 'gradle test' and confirm all tests pass."
+  ],
+  "acceptance_criteria": [
+    "Running 'gradle test' passes all tests with zero failures",
+    "PodcastMessageTest covers constructor, getEpisodeName(), and getCommand()",
+    "PodcastModelTest covers removeEpisode, isEpisodePlaying, getCurrentEpisode, skipEpisode, previousEpisode, shufflePodcast, setRate using mocked MediaPlayers",
+    "PodcastControllerTest verifies all delegation methods using Mockito verify()",
+    "No test requires JavaFX toolkit initialization or network access",
+    "Tests would fail if the code under test were reverted or broken"
+  ],
+  "verification": [
+    "Run 'gradle test' and confirm BUILD SUCCESSFUL with all tests passing",
+    "Run 'gradle test --info' to see individual test results and confirm coverage of all test classes"
+  ],
+  "blocked_reason": null,
+  "findings": "MediaPlayer is final in JavaFX 21, requiring mock-maker-inline configuration in src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker. Also needed mockito-junit-jupiter dependency for @ExtendWith(MockitoExtension.class). All 61 tests pass: 7 PodcastMessageTest, 33 PodcastModelTest, 21 PodcastControllerTest."
+}

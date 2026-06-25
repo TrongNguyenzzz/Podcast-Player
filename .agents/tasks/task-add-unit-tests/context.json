@@ -1,0 +1,23 @@
+{
+  "project_type": "Java desktop application using JavaFX (MVC architecture)",
+  "language": "Java",
+  "build_system": "None currently - raw .java files in src/. Will add Gradle.",
+  "test_framework": "Existing test uses JUnit 5 annotations but has no build system to run it. Will use JUnit 5 + Mockito.",
+  "build_command": "cd /projects/sandbox/Podcast-Player && gradle build",
+  "test_command": "cd /projects/sandbox/Podcast-Player && gradle test",
+  "verification_instructions": "Run 'gradle test' from project root and confirm all tests pass. Check test report in build/reports/tests/test/index.html.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "Java 25 and Gradle 8.14 are pre-installed. Run 'gradle build' to download dependencies and compile.",
+  "environment_constraints": "OPEN_INTERNET - full network access. JavaFX requires toolkit initialization for MediaPlayer/Media classes, so tests must mock those or use TestFX/Monocle for headless mode. Headless mocking with Mockito is preferred.",
+  "contribution_requirements": "No CONTRIBUTING.md found. Follow existing code patterns.",
+  "key_patterns": "MVC pattern: PodcastModel extends Observable, PodcastController is a thin wrapper delegating to model, PodcastView is JavaFX Application. PodcastMessage is a simple POJO with episodeName and command fields. Model uses HashMap<String, MediaPlayer> for episodes.",
+  "relevant_files": [
+    "src/PodcastMessage.java",
+    "src/PodcastModel.java",
+    "src/PodcastController.java",
+    "src/PodcastTests.java",
+    "src/Podcast.java",
+    "src/PodcastView.java"
+  ],
+  "directory_structure": "src/ - all Java source files (no package structure), src/icon/ - PNG icons for UI, doc/ - documentation"
+}

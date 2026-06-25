@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Set up Gradle build system with JavaFX, JUnit 5, and Mockito dependencies. Restructure the project to follow standard Gradle Java layout (src/main/java and src/test/java). Move existing source files into proper locations and ensure the project compiles.",
+  "status": "completed",
+  "steps": [
+    "Create build.gradle in /projects/sandbox/Podcast-Player/ with: Java plugin, JavaFX plugin (modules: javafx.controls, javafx.media), JUnit 5 (junit-jupiter 5.10+), Mockito (mockito-core 5.x + mockito-inline for final class mocking), and appropriate source set configuration.",
+    "Create settings.gradle with project name 'podcast-player'.",
+    "Create the standard Gradle directory structure: src/main/java/ and src/test/java/.",
+    "Move existing source files (Podcast.java, PodcastView.java, PodcastModel.java, PodcastController.java, PodcastMessage.java) to src/main/java/.",
+    "Remove or archive the old PodcastTests.java (it depends on network access and JavaFX toolkit initialization, which won't work in headless CI). Keep it in src/test/java/ for reference but rename it to PodcastTestsLegacy.java or similar.",
+    "Run 'gradle build -x test' to confirm compilation succeeds with JavaFX dependencies resolved."
+  ],
+  "acceptance_criteria": [
+    "Running 'gradle build -x test' compiles all source files without errors",
+    "All JavaFX imports (javafx.scene.media.Media, javafx.scene.media.MediaPlayer, etc.) resolve correctly",
+    "Project structure follows standard Gradle Java layout with source files in src/main/java/"
+  ],
+  "verification": [
+    "Run 'gradle build -x test' and confirm BUILD SUCCESSFUL",
+    "Run 'gradle dependencies' and confirm JUnit 5, Mockito, and JavaFX are listed"
+  ],
+  "blocked_reason": null,
+  "findings": "Java 17 toolchain not locally installed - used foojay-resolver-convention plugin (0.9.0) in settings.gradle for auto-provisioning. JavaFX plugin version 0.1.0 with JavaFX 21 works. Build compiles successfully. The src/test/java/ directory is ready for test files. Original source files remain in src/ at top level for reference. mockito-subclass (not mockito-inline) used for final class mocking compatibility with newer JVMs."
+}
